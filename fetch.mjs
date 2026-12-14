@@ -27,7 +27,7 @@ const live = await get(`view=mMatchupScore&view=mScoreboard&scoringPeriodId=${sp
 
 const teams = {};
 for (const t of head.teams) {
-  teams[t.id] = [t.name || `${t.location} ${t.nickname}`.trim(), t.abbrev, t.playoffSeed];
+  teams[t.id] = [(t.name || `${t.location} ${t.nickname}`).replace(/\s+/g, " ").trim(), t.abbrev, t.playoffSeed, t.logo || ""];
 }
 
 const r2 = n => Math.round(n * 100) / 100;

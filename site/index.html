@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Keepnasty playoff scoreboard</title>
+<meta name="claude:search" content="A fantasy football playoff scoreboard that applies custom league rules to ESPN scores. One view ranks the eight playoff teams by combined points over a two-week round with a cut line; the other keeps head-to-head matchups and adds a bonus win for top-half weekly scorers. Turf-green field look with chalk-white bars, like a stadium scoreboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f1,#0b130e);--card:light-dark(#fff,#132019);--ink:light-dark(#111a14,#e9efe9);--mute:light-dark(#56635a,#9fb0a4);--line:light-dark(#dde3dc,#243328);--turf:#0f5a34;--turf2:#0b4428;--chalk:#f6f8f3;--w13:light-dark(#0f5a34,#5fc48a);--w14:light-dark(#76b892,#2f8a58);--hot:#ff5a1f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,52px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:repeating-linear-gradient(90deg,var(--turf) 0 9.09%,var(--turf2) 9.09% 18.18%);color:var(--chalk);border-bottom:6px solid var(--chalk)}
+.kick{font-weight:600;opacity:.85;margin:0 0 6px}
+h1{font:800 clamp(32px,5.4vw,52px)/1.05 "Saira Condensed",sans-serif;margin:0 0 12px;max-width:22ch}
+.sub{margin:0;max-width:62ch;font-size:17px;opacity:.92}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:22px;align-items:center}
+.seg{display:inline-flex;background:rgba(0,0,0,.28);border-radius:999px;padding:4px}
+.seg button{font:600 15px Inter,sans-serif;color:var(--chalk);background:none;border:0;border-radius:999px;min-height:40px;padding:0 16px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--chalk);color:var(--turf2)}
+.seg button:focus-visible,button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+h2{font:800 30px/1.1 "Saira Condensed",sans-serif;margin:0 0 4px}
+.note{color:var(--mute);margin:0 0 18px;font-size:15px}
+.row{display:grid;grid-template-columns:34px minmax(0,1fr) 92px;gap:6px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.rk{font:800 26px "Saira Condensed",sans-serif;color:var(--mute);text-align:center}
+.nm{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;margin-bottom:6px}
+.nm b{font-weight:700}.nm span{color:var(--mute);font-size:14px}
+.tag{font-size:13px;font-weight:700;color:var(--hot)}
+.bar{display:flex;height:20px;border-radius:4px;overflow:hidden;background:var(--line)}
+.bar i{display:block;height:100%}
+.b13{background:var(--w13)}.b14{background:var(--w14)}
+.bp{background:repeating-linear-gradient(135deg,var(--hot) 0 4px,transparent 4px 8px)}
+.tot{text-align:right;font:800 28px/1 "Saira Condensed",sans-serif}
+.tot small{display:block;font:600 13px Inter,sans-serif;color:var(--mute);margin-top:4px}
+.cut{display:flex;align-items:center;gap:10px;margin:2px 0;color:var(--hot);font-weight:700;font-size:14px}
+.cut::before,.cut::after{content:"";flex:1;border-top:2px dashed var(--hot)}
+.out .nm b,.out .tot{opacity:.55}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);margin:14px 0 0}
+.key i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-bottom:28px}
+.mu{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.mu h3{margin:0 0 8px;font:600 14px Inter,sans-serif;color:var(--mute)}
+.mu div{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,auto);gap:4px 14px;align-items:center}
+.mu .h{font-size:13px;color:var(--mute);text-align:right}
+.mu .v{text-align:right;font-variant-numeric:tabular-nums}
+.mu .w{font-weight:700}.mu .w::after{content:" W";color:var(--hot);font-size:12px}
+.mu .bon{color:var(--hot);font-weight:700}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right}
+th{font-size:13px;color:var(--mute);font-weight:600}
+th:nth-child(2),td:nth-child(2){text-align:left}
+td.rec{font:800 24px "Saira Condensed",sans-serif}
+.dots{letter-spacing:2px;color:var(--hot);font-weight:700}
+footer{background:var(--turf2);color:var(--chalk)}
+footer p{margin:0 0 8px;max-width:75ch;font-size:15px;opacity:.9}
+[hidden]{display:none!important}
+@media(max-width:600px){.row{grid-template-columns:28px minmax(0,1fr) 76px}.tot{font-size:24px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .4s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <p class="kick" id="kick">Keepnasty · Playoff Round 2 · NFL weeks 13 and 14</p>
+  <h1 id="title">Round 2 scoreboard</h1>
+  <p class="sub" id="sub">Eight teams, two weeks, top four advance.</p>
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="Rule">
+      <button id="v-pts" aria-pressed="true">Points race</button>
+      <button id="v-h2h" aria-pressed="false">H2H + bonus wins</button>
+    </div>
+    <div class="seg" role="group" aria-label="Scores">
+      <button id="s-live" aria-pressed="true">Live</button>
+      <button id="s-proj" aria-pressed="false">Projected final</button>
+    </div>
+    <div class="seg" role="group" aria-label="Head-to-head counted" id="hmode" hidden>
+      <button id="h-week" aria-pressed="true">H2H each week</button>
+      <button id="h-both" aria-pressed="false">H2H both weeks</button>
+    </div>
+  </div>
+</div></header>
+
+<main class="band"><div class="wrap">
+  <section id="pts">
+    <h2 id="ptsh">Combined points, weeks 13 + 14</h2>
+    <p class="note">Every team plays the field. Ranked on two-week total; the top four move on to Round 3.</p>
+    <div id="rows"></div>
+    <div class="key"><span><i class="b13"></i><span id="k1">Week 13</span></span><span><i class="b14"></i><span id="k2">Week 14</span></span><span><i class="bp"></i>Projected still to come</span></div>
+  </section>
+
+  <section id="h2h" hidden>
+    <h2>Head-to-head, plus a win for the top half</h2>
+    <p class="note" id="h2hnote"></p>
+    <div class="grid" id="mus"></div>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>#</th><th>Team</th><th>H2H</th><th>Top-half bonus</th><th>Record</th><th>Points</th></tr></thead>
+      <tbody id="tb"></tbody>
+    </table></div>
+  </section>
+</div></main>
+
+<footer class="band"><div class="wrap">
+  <p id="asof"></p>
+  <p>Points race: all eight Round 2 teams ranked by combined week 13 and 14 points. H2H + bonus: ESPN's matchups stay, and the four highest scorers among the eight each week get one extra win. Ties on record go to total points.</p>
+  <p>Scores come from ESPN's league data. Projected finals use ESPN's own projections for players who haven't played yet.</p>
+</div></footer>
+
+<script>
+{
+let DATA={
+  asOf:"2026-12-14T19:08:00Z",weeks:[13,14],
+  advance:4,
+  teams:{1:["Choosing Beggars","PLZ",2],2:["Riley Reid Option","KOBY",4],3:["Hollywood Premieres","PRE",3],6:["Maloney Football Team","TMAL",5],7:["Skokie Shakes","SHAY",7],8:["The MoistureMakers","SWET",1],9:["Son of Thor","FU",6],12:["Zal Werken Voor Vissen","AMS",9]},
+  // Snapshot used until data.json loads. [home, away]; each side: teamId, first week, second week, projected two-week total
+  matchups:[
+    [[8,164.75,143.55,320.12],[12,175.55,137.7,330.91]],
+    [[1,178.95,159.65,338.6],[7,148.45,137.4,301.49]],
+    [[3,136.5,213.1,349.6],[9,139.7,170.6,310.3]],
+    [[2,125,191.95,316.95],[6,102.7,174.3,277]]
+  ]
+};
+const st={view:"pts",proj:false,hw:true};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const f=n=>n.toFixed(2).replace(/\.?0+$/,"");
+
+function teams(){
+  const out=[];
+  DATA.matchups.forEach((m,mi)=>m.forEach(([id,a,b,p],si)=>{
+    const live=a+b, w14=st.proj?p-a:b;
+    out.push({id,name:DATA.teams[id][0],ab:DATA.teams[id][1],seed:DATA.teams[id][2],w13:a,w14,live,proj:p,rest:Math.max(0,p-live),pend:p-live>0.05,tot:a+w14,mi,opp:m[1-si][0]});
+  }));
+  return out;
+}
+const byId=ts=>Object.fromEntries(ts.map(t=>[t.id,t]));
+
+function renderPts(){
+  const ts=teams().sort((x,y)=>y.tot-x.tot);
+  const max=Math.max(...ts.map(t=>Math.max(t.live,t.proj)));
+  const n=DATA.advance, gap=ts[n-1].tot-ts[n].tot;
+  $("rows").innerHTML=ts.map((t,i)=>{
+    const pend=!st.proj&&t.pend?`<span class="tag">Still playing · proj ${f(t.proj)}</span>`:"";
+    const r=`<div class="row${i>=n?" out":""}"><div class="rk">${i+1}</div><div><div class="nm"><b>${esc(t.name)}</b><span>${esc(t.ab)} · seed ${t.seed}</span>${pend}</div>
+      <div class="bar" aria-hidden="true"><i class="b13" style="width:${t.w13/max*100}%"></i><i class="b14" style="width:${(st.proj?t.live-t.w13:t.w14)/max*100}%"></i>${st.proj?`<i class="bp" style="width:${t.rest/max*100}%"></i>`:""}</div></div>
+      <div class="tot">${f(t.tot)}<small>${f(t.w13)} + ${f(t.w14)}</small></div></div>`;
+    return i===n?`<div class="cut">Cut line · ${f(gap)} pts</div>`+r:r;
+  }).join("");
+  const lead=ts[0], bub=ts[n-1], first=ts[n];
+  const liveOrder=teams().sort((x,y)=>y.live-x.live).slice(0,n).map(t=>t.id);
+  const projOrder=teams().sort((x,y)=>y.proj-x.proj).slice(0,n).map(t=>t.id);
+  const drop=liveOrder.filter(id=>!projOrder.includes(id)).map(id=>byId(ts)[id]);
+  $("title").textContent=`${lead.name} lead the two-week points race`;
+  $("sub").textContent=drop.length
+    ? `Top four advance. ${drop.map(t=>t.name).join(" and ")} ${drop.length>1?"are":"is"} in today but projected to slip below the cut after Monday night.`
+    : `Top four advance. ${bub.name} hold the last spot, ${f(gap)} points ahead of ${first.name}.`;
+}
+
+function renderH2H(){
+  const ts=teams(), T=byId(ts), n=DATA.advance;
+  const top=k=>new Set([...ts].sort((x,y)=>y[k]-x[k]).slice(0,n).map(t=>t.id));
+  const t13=top("w13"), t14=top("w14");
+  ts.forEach(t=>{t.hw=0;t.hl=0;t.bw=(t13.has(t.id)?1:0)+(t14.has(t.id)?1:0);t.bl=2-t.bw});
+  const games=[];
+  DATA.matchups.forEach(m=>{
+    const [h,a]=[T[m[0][0]],T[m[1][0]]];
+    const keys=st.hw?["w13","w14"]:["tot"];
+    keys.forEach(k=>{const w=h[k]>=a[k]?h:a,l=w===h?a:h;w.hw++;l.hl++});
+    games.push([h,a]);
+  });
+  ts.forEach(t=>{t.W=t.hw+t.bw;t.L=t.hl+t.bl});
+  const rk=[...ts].sort((x,y)=>y.W-x.W||y.tot-x.tot);
+  const g=st.hw?2:1;
+  $("h2hnote").textContent=st.hw
+    ? "Each week counts as its own head-to-head game, like the regular season, plus a bonus win for the top four scorers of the eight. Four games per team."
+    : "One head-to-head game on the two-week total (ESPN's matchup), plus a bonus win each week for the top four scorers of the eight. Three games per team.";
+  const cell=(t,o,k)=>`<span class="v${t[k]>o[k]?" w":""}">${f(t[k])}</span>`;
+  const bon=(t,s)=>s.has(t.id)?`<span class="bon">+1</span>`:"";
+  $("mus").innerHTML=games.map(([h,a])=>`<div class="mu"><h3>${esc(h.ab)} vs ${esc(a.ab)}</h3><div>
+    <span class="h"></span><span class="h">Wk ${DATA.weeks[0]}</span><span class="h">Wk ${DATA.weeks[1]}</span><span class="h">Total</span>
+    ${[[h,a],[a,h]].map(([t,o])=>`<b>${esc(t.name)}</b>${st.hw?cell(t,o,"w13")+cell(t,o,"w14")+`<span class="v">${f(t.tot)}</span>`:`<span class="v">${f(t.w13)}</span><span class="v">${f(t.w14)}</span>`+cell(t,o,"tot")}`).join("")}
+    <span class="h">Top half</span><span class="v">${bon(h,t13)||"·"} / ${bon(a,t13)||"·"}</span><span class="v">${bon(h,t14)||"·"} / ${bon(a,t14)||"·"}</span><span></span>
+  </div></div>`).join("");
+  $("tb").innerHTML=rk.map((t,i)=>`<tr${i>=n?' class="out"':""}${i===n?' style="border-top:2px dashed var(--hot)"':""}><td>${i+1}</td><td><b>${esc(t.name)}</b></td><td>${t.hw}-${t.hl}</td><td><span class="dots">${t13.has(t.id)?"●":"○"}${t14.has(t.id)?"●":"○"}</span> ${t.bw}-${t.bl}</td><td class="rec">${t.W}-${t.L}</td><td>${f(t.tot)}</td></tr>`).join("");
+  const adv=rk.slice(0,n).map(t=>t.ab).join(", ");
+  $("title").textContent=`${rk[0].name} top the bonus-win standings at ${rk[0].W}-${rk[0].L}`;
+  $("sub").textContent=`Under H2H plus top-half bonus, ${adv} would advance. Ties on record are broken by total points.`;
+  void g;
+}
+
+function render(){
+  $("pts").hidden=st.view!=="pts";$("h2h").hidden=st.view!=="h2h";$("hmode").hidden=st.view!=="h2h";
+  [["v-pts",st.view==="pts"],["v-h2h",st.view==="h2h"],["s-live",!st.proj],["s-proj",st.proj],["h-week",st.hw],["h-both",!st.hw]].forEach(([id,on])=>$(id).setAttribute("aria-pressed",on));
+  st.view==="pts"?renderPts():renderH2H();
+  const [a,b]=DATA.weeks;
+  $("kick").textContent=`Keepnasty · Playoff Round 2 · NFL weeks ${a} and ${b}`;
+  $("ptsh").textContent=`Combined points, weeks ${a} + ${b}`;
+  $("k1").textContent=`Week ${a}`;$("k2").textContent=`Week ${b}`;
+  const when=new Date(DATA.asOf).toLocaleString([], {weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
+  $("asof").textContent=`Scores updated ${when}. ${st.proj?"Showing projected finals.":"Showing live scores; switch to Projected final to see where games in progress should land."} The page checks for new scores every two minutes.`;
+  try{localStorage.setItem("kn-sb",JSON.stringify(st))}catch(e){}
+}
+try{Object.assign(st,JSON.parse(localStorage.getItem("kn-sb")||"{}"))}catch(e){}
+const hv=location.hash.slice(1);if(hv==="points")st.view="pts";if(hv==="bonus")st.view="h2h";
+const on={"v-pts":()=>st.view="pts","v-h2h":()=>st.view="h2h","s-live":()=>st.proj=false,"s-proj":()=>st.proj=true,"h-week":()=>st.hw=true,"h-both":()=>st.hw=false};
+Object.entries(on).forEach(([id,fn])=>$(id).addEventListener("click",()=>{fn();render()}));
+render();
+async function load(){
+  try{const r=await fetch("data.json?t="+Date.now(),{cache:"no-store"});if(r.ok){DATA=await r.json();render()}}catch(e){}
+}
+load();setInterval(load,120000);
+}
+</script>
+</body>
+</html>

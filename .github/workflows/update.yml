@@ -1,0 +1,43 @@
+name: Refresh scoreboard
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  schedule:
+    # Hourly all week (covers holiday and Saturday games)
+    - cron: "0 * * * *"
+    # Every 10 minutes during NFL game windows (UTC)
+    - cron: "*/10 17-23 * * 0,6"   # Sat and Sun afternoons
+    - cron: "*/10 0-5 * * 0,1,2,5" # Thu, Sat, Sun and Mon nights (ET)
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pull scores from ESPN
+        env:
+          ESPN_S2: ${{ secrets.ESPN_S2 }}
+          ESPN_SWID: ${{ secrets.ESPN_SWID }}
+        run: node fetch.mjs > site/data.json
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4

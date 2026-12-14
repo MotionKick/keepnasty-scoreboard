@@ -1,0 +1,77 @@
+:root{color-scheme:light dark;--bg:light-dark(#f1f2f4,#121213);--card:light-dark(#fff,#1d1e1f);--ink:light-dark(#1d1e1f,#f1f2f4);--mute:light-dark(#6c6d6f,#a5a6a7);--line:light-dark(#dcdddf,#333436);--soft:light-dark(#f7f8f9,#252627);--blue:light-dark(#0066cc,#4c9aff);--blue2:light-dark(#8fbbe8,#2a5d99);--red:#d00;--green:light-dark(#01803f,#3fbf75)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+.in{max-width:1240px;margin:0 auto;padding:0 max(16px,3vw)}
+.top{background:#1d1e1f;color:#fff;border-bottom:3px solid var(--red)}
+.top .in{display:flex;align-items:center;gap:12px;min-height:52px;font-weight:700}
+.top .lg{width:30px;height:30px;border-radius:50%;background:var(--red);display:grid;place-items:center;font:700 15px "Roboto Condensed",sans-serif;flex:none}
+.top span{opacity:.7;font-weight:400}
+.hd{background:var(--card);border-bottom:1px solid var(--line)}
+.hd .in{padding-top:20px}
+h1{font:700 clamp(26px,4vw,38px)/1.1 "Roboto Condensed","Arial Narrow",sans-serif;margin:0 0 6px}
+.sub{margin:0 0 14px;color:var(--mute);max-width:75ch;font-size:16px}
+.tabs{display:flex;gap:4px;overflow-x:auto}
+.tabs button{font:500 15px Roboto,sans-serif;color:var(--mute);background:none;border:0;border-bottom:3px solid transparent;min-height:44px;padding:0 14px;cursor:pointer;white-space:nowrap}
+.tabs button[aria-pressed=true]{color:var(--ink);font-weight:700;border-color:var(--blue)}
+.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:16px 0}
+.tg{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden;background:var(--card)}
+.tg button{font:500 14px Roboto,sans-serif;color:var(--ink);background:none;border:0;min-height:38px;padding:0 14px;cursor:pointer}
+.tg button+button{border-left:1px solid var(--line)}
+.tg button[aria-pressed=true]{background:var(--blue);color:#fff}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:4px;margin-bottom:16px}
+.ch{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line);font-weight:700}
+.ch span{color:var(--mute);font-weight:400;font-size:13px}
+.logo{width:34px;height:34px;border-radius:50%;background:var(--soft);border:1px solid var(--line);display:grid;place-items:center;overflow:hidden;flex:none;font:700 11px "Roboto Condensed",sans-serif;color:var(--mute);position:relative}
+.logo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tm{display:flex;align-items:center;gap:10px}
+.tn{overflow:hidden}
+.tn b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.tn small{display:block;color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.num{font:700 20px/1 "Roboto Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.lose{color:var(--mute);font-weight:400}
+.cut{display:flex;align-items:center;gap:10px;padding:6px 14px;color:var(--red);font-weight:700;font-size:13px;background:light-dark(#fff3f3,#2a1516)}
+.cut::after{content:"";flex:1;border-top:2px dashed var(--red)}
+.out{opacity:.6}
+/* points race */
+.pr{display:grid;grid-template-columns:28px minmax(0,1fr) 116px;gap:6px 12px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
+.rk{font:700 18px "Roboto Condensed",sans-serif;color:var(--mute);text-align:center}
+.bars{display:flex;height:12px;border-radius:2px;overflow:hidden;background:var(--soft);margin-top:6px}
+.bars i{display:block;height:100%}
+.b1{background:var(--blue)}.b2{background:var(--blue2)}
+.bp{background:repeating-linear-gradient(135deg,var(--mute) 0 3px,transparent 3px 7px);opacity:.6}
+.pr .num{text-align:right;font-size:24px}
+.pr .num small{display:block;font:400 12px Roboto,sans-serif;color:var(--mute);margin-top:3px}
+.live{color:var(--red);font-weight:700;font-size:12px;white-space:nowrap}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute);padding:10px 14px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:6px}
+/* h2h */
+.cols{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:start}}
+.mh,.mr{display:grid;grid-template-columns:minmax(0,1fr) 64px 64px 64px;gap:8px;align-items:center;padding:8px 14px}
+.mh{font-size:12px;color:var(--mute);padding-bottom:0}
+.mh span,.mr .sc{text-align:right}
+.mr+.mr{border-top:1px solid var(--line)}
+.sc .num{font-size:19px}
+.bon{display:inline-block;margin-top:3px;font:700 11px Roboto,sans-serif;color:var(--green);border:1px solid var(--green);border-radius:3px;padding:0 4px}
+.sc{display:flex;flex-direction:column;align-items:flex-end}
+.tn b.wk{display:inline;color:var(--blue)}
+.bon.no{visibility:hidden}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-size:12px;color:var(--mute);font-weight:500;background:var(--soft)}
+th:nth-child(2),td:nth-child(2){text-align:left;white-space:normal}
+td:first-child{color:var(--mute);width:28px}
+td.rec{font:700 18px "Roboto Condensed",sans-serif}
+tr.cutrow td{padding:0;border-bottom:0}
+.dots{color:var(--green);letter-spacing:1px}
+.scroll{overflow-x:auto}
+.note{color:var(--mute);font-size:14px;margin:0 0 14px;max-width:80ch}
+footer{color:var(--mute);font-size:13px;padding:8px 0 32px}
+footer p{margin:0 0 6px;max-width:80ch}
+[hidden]{display:none!important}
+@media(max-width:560px){th,td{padding:8px 6px}.pr .num small{white-space:normal}.mh,.mr{grid-template-columns:minmax(0,1fr) 52px 52px 56px;gap:6px;padding-inline:10px}.logo{width:28px;height:28px}.pr{grid-template-columns:22px minmax(0,1fr) 80px}.hidem{display:none}}
+.top .in a{color:#fff;text-decoration:none;font-weight:500;opacity:.75;padding:14px 4px;border-bottom:3px solid transparent;margin-bottom:-3px}
+.top .in a[aria-current]{opacity:1;border-color:#fff}
+.top nav{margin-left:auto;display:flex;gap:16px}

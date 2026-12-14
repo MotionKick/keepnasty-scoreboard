@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Keepnasty playoff history</title>
+<meta name="claude:search" content="A look back at past fantasy football playoff rounds, re-scored under custom league rules. For each season it shows which four teams actually advanced from the eight-team, two-week round and which four would have advanced under a combined-points race or head-to-head with top-half bonus wins. White cards with team logos, side-by-side columns and highlighted changes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Condensed:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.sum{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));margin:16px 0}
+.sum .card{margin:0;padding:14px}
+.sum b{display:block;font:700 34px/1 "Roboto Condensed",sans-serif}
+.sum span{color:var(--mute);font-size:14px}
+.sum .pips{display:flex;gap:4px;margin-top:10px}
+.sum .pips i{flex:1;height:8px;border-radius:2px;background:var(--line)}
+.sum .pips i.on{background:var(--red)}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.col{padding:12px 14px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.col h3{font-size:13px;font-weight:700;margin:0 0 2px}
+.col p{margin:0 0 10px;font-size:12px;color:var(--mute)}
+.adv{display:flex;align-items:center;gap:8px;padding:5px 0}
+.adv .logo{width:28px;height:28px}
+.adv b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adv.in b{font-weight:700;color:var(--green)}
+.adv em{margin-left:auto;font-style:normal;font-size:12px;color:var(--mute);white-space:nowrap}
+.chg{font-size:13px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.chg .o{color:var(--red);font-weight:700}.chg .i{color:var(--green);font-weight:700}
+.same{color:var(--mute);font-size:13px;margin-top:8px}
+.ch .ch-c{color:var(--ink);font-size:14px}
+details{padding:10px 14px}
+summary{cursor:pointer;color:var(--blue);font-weight:500;min-height:32px}
+.ch .champ{color:var(--red);font-weight:700}
+</style>
+</head>
+<body>
+<div class="top"><div class="in"><div class="lg">K</div>Keepnasty<nav><a href="./">Scoreboard</a><a href="history.html" aria-current="page">History</a></nav></div></div>
+<div class="hd"><div class="in">
+  <h1 id="title">Past playoffs under the custom rules</h1>
+  <p class="sub" id="sub">Each season's eight-team, two-week playoff round, re-scored three ways and compared with who actually advanced.</p>
+</div></div>
+
+<main class="in">
+  <div class="sum" id="sum"></div>
+  <div id="seasons"></div>
+  <footer>
+    <p>2022 to 2024 used an eight-team, two-week Round 1. From 2025 the same round is Round 2, after a one-week Round 1. Seasons before 2022 had single-week, five-team playoffs and are left out.</p>
+    <p>Points race: top four on combined points. H2H + bonus: the matchup winner plus a bonus win for each week's top four scorers of the eight; ties on record go to total points. "Each week" counts every week as its own head-to-head game; "both weeks" uses one game on the two-week total, like the actual matchup.</p>
+  </footer>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const f=n=>n.toFixed(2).replace(/\.?0+$/,"");
+const logo=t=>`<span class="logo">${esc((t.ab||t.name).slice(0,4))}${/^https:\/\//.test(t.logo)?`<img src="${esc(t.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:""}</span>`;
+document.addEventListener("error",e=>{if(e.target.tagName==="IMG")e.target.remove()},true);
+
+function score(s){
+  const T={};
+  s.matchups.forEach(([h,a,w])=>[[h,w==="HOME"],[a,w==="AWAY"]].forEach(([[id,x,y],won])=>{
+    const m=s.teams[id];T[id]={id,name:m[0],ab:m[1],seed:m[2],logo:m[3],w1:x,w2:y,tot:x+y,won};
+  }));
+  const ts=Object.values(T);
+  const top=k=>new Set([...ts].sort((a,b)=>b[k]-a[k]).slice(0,4).map(t=>t.id));
+  const t1=top("w1"),t2=top("w2");
+  const bonus=each=>{
+    const W={};ts.forEach(t=>W[t.id]=(t1.has(t.id)?1:0)+(t2.has(t.id)?1:0));
+    s.matchups.forEach(([h,a])=>(each?["w1","w2"]:["tot"]).forEach(k=>{const H=T[h[0]],A=T[a[0]];W[(H[k]>=A[k]?H:A).id]++}));
+    return [...ts].sort((a,b)=>W[b.id]-W[a.id]||b.tot-a.tot).slice(0,4).map(t=>({t,note:`${W[t.id]}-${(each?4:3)-W[t.id]}`}));
+  };
+  const actual=ts.filter(t=>t.won).sort((a,b)=>b.tot-a.tot).map(t=>({t,note:f(t.tot)}));
+  const pts=[...ts].sort((a,b)=>b.tot-a.tot).slice(0,4).map(t=>({t,note:f(t.tot)}));
+  return {T,ts,actual,rules:[
+    ["Points race","Top four on combined points",pts],
+    ["H2H + bonus, each week","Four games per team",bonus(true)],
+    ["H2H + bonus, both weeks","Three games per team",bonus(false)]
+  ]};
+}
+
+function render(H){
+  const seasons=H.map(s=>({s,r:score(s)}));
+  const changed=i=>seasons.map(({r})=>{const a=new Set(r.actual.map(x=>x.t.id));return r.rules[i][2].some(x=>!a.has(x.t.id))});
+  const names=["Points race","H2H + bonus, each week","H2H + bonus, both weeks"];
+  const ch=names.map((_,i)=>changed(i));
+  const n=seasons.length, pc=ch[0].filter(Boolean).length;
+  $("title").textContent=`The points race would have changed the final four in ${pc} of ${n} seasons`;
+  const champsSafe=seasons.every(({s,r})=>r.rules.every(([, ,list])=>list.some(x=>x.t.id===s.champ)));
+  $("sub").textContent=`Head-to-head plus bonus wins mostly keeps the same teams. ${champsSafe?"Every actual champion would still have advanced under all three rules.":""}`;
+  $("sum").innerHTML=names.map((nm,i)=>`<div class="card"><b>${ch[i].filter(Boolean).length} of ${n}</b><span>seasons where ${esc(nm)} changes who advances</span><div class="pips">${ch[i].map((c,j)=>`<i class="${c?"on":""}" title="${seasons[j].s.season}"></i>`).join("")}</div></div>`).join("");
+  $("seasons").innerHTML=[...seasons].reverse().map(({s,r})=>{
+    const act=new Set(r.actual.map(x=>x.t.id)), champ=s.teams[s.champ];
+    const list=(items,mark)=>items.map(({t,note})=>`<div class="adv${mark&&!act.has(t.id)?" in":""}">${logo(t)}<b title="${esc(t.name)}">${esc(t.name)}</b><em>${esc(note)}</em></div>`).join("");
+    const diff=items=>{const ids=new Set(items.map(x=>x.t.id));const ins=items.filter(x=>!act.has(x.t.id)).map(x=>x.t.name),outs=r.actual.filter(x=>!ids.has(x.t.id)).map(x=>x.t.name);
+      return ins.length?`<div class="chg"><span class="i">In:</span> ${esc(ins.join(", "))}<br><span class="o">Out:</span> ${esc(outs.join(", "))}</div>`:`<div class="same">Same four as actual</div>`};
+    const rows=[...r.ts].sort((a,b)=>b.tot-a.tot).map((t,i)=>`<tr><td>${i+1}</td><td><div class="tm">${logo(t)}<div class="tn"><b>${esc(t.name)}</b><small>${esc(t.ab)} · Seed ${esc(t.seed)}</small></div></div></td><td>${f(t.w1)}</td><td>${f(t.w2)}</td><td><b>${f(t.tot)}</b></td><td>${t.won?"Won":"Lost"}</td></tr>`).join("");
+    return `<div class="card">
+      <div class="ch">${s.season} · Round ${s.round}, weeks ${s.weeks[0]} and ${s.weeks[1]}<span class="ch-c">Champion: <span class="champ">${esc(champ?champ[0]:"Unknown")}</span></span></div>
+      <div class="cmp">
+        <div class="col"><h3>Actually advanced</h3><p>ESPN head-to-head</p>${list(r.actual,false)}</div>
+        ${r.rules.map(([nm,sub,items])=>`<div class="col"><h3>${esc(nm)}</h3><p>${esc(sub)}</p>${list(items,true)}${diff(items)}</div>`).join("")}
+      </div>
+      <details><summary>All eight teams' scores</summary><div class="scroll"><table>
+        <thead><tr><th></th><th>Team</th><th>Wk ${s.weeks[0]}</th><th>Wk ${s.weeks[1]}</th><th>Total</th><th>Actual</th></tr></thead><tbody>${rows}</tbody></table></div></details>
+    </div>`;
+  }).join("");
+}
+fetch("history.json").then(r=>r.json()).then(render).catch(()=>{$("sub").textContent="Couldn't load the history data. Refresh to try again."});
+}
+</script>
+</body>
+</html>

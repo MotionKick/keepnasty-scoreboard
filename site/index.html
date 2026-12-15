@@ -140,7 +140,7 @@ function render(){
   $("k1").textContent=`Week ${a}`;$("k2").textContent=`Week ${b}`;
   st.view==="pts"?renderPts():renderH2H();
   const when=new Date(DATA.asOf).toLocaleString([],{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
-  $("asof").textContent=`Scores updated ${when}. ${st.proj?"Showing projected finals.":"Showing live scores."} The page checks for new scores every two minutes.`;
+  $("asof").textContent=`Scores updated ${when}. ${st.proj?"Showing projected finals.":"Showing live scores."} The page checks for new scores every minute.`;
   try{localStorage.setItem("kn-sb",JSON.stringify(st))}catch(e){}
 }
 document.addEventListener("error",e=>{if(e.target.tagName==="IMG")e.target.remove()},true);
@@ -149,10 +149,14 @@ const hv=location.hash.slice(1);if(hv==="points")st.view="pts";if(hv==="bonus")s
 const on={"v-pts":()=>st.view="pts","v-h2h":()=>st.view="h2h","s-live":()=>st.proj=false,"s-proj":()=>st.proj=true,"h-week":()=>st.hw=true,"h-both":()=>st.hw=false};
 Object.entries(on).forEach(([id,fn])=>$(id).addEventListener("click",()=>{fn();render()}));
 render();
+// Live scores land on the repo's "data" branch every minute during games; the site copy updates less often.
+const SRC=[["https://api.github.com/repos/MotionKick/keepnasty-scoreboard/contents/data.json?ref=data",{cache:"no-cache",headers:{Accept:"application/vnd.github.raw+json"}}],["data.json",{cache:"no-cache"}]];
 async function load(){
-  try{const r=await fetch("data.json?t="+Date.now(),{cache:"no-store"});if(r.ok){DATA=await r.json();render()}}catch(e){}
+  const got=await Promise.all(SRC.map(([u,o])=>fetch(u,o).then(r=>r.ok?r.json():null).catch(()=>null)));
+  const best=got.filter(d=>d&&d.matchups&&d.asOf).sort((a,b)=>new Date(b.asOf)-new Date(a.asOf))[0];
+  if(best&&best.asOf!==DATA.asOf){DATA=best;render()}
 }
-load();setInterval(load,120000);
+load();setInterval(load,60000);
 }
 </script>
 </body>

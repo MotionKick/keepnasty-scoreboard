@@ -3,7 +3,7 @@
 # and pushes data.json to the "data" branch, which the page reads directly.
 # A newer run cancels this one, so overlapping schedules are fine.
 set -euo pipefail
-MINUTES="${MINUTES:-12}"
+MINUTES="${MINUTES:-115}"
 INTERVAL="${INTERVAL:-60}"
 
 git config user.name "scoreboard-bot"

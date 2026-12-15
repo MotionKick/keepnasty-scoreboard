@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Keepnasty playoff history</title>
-<meta name="claude:search" content="A look back at past fantasy football playoff rounds, re-scored under custom league rules. For each season it shows which four teams actually advanced from the eight-team, two-week round and which four would have advanced under a combined-points race or head-to-head with top-half bonus wins. White cards with team logos, side-by-side columns and highlighted changes.">
+<meta name="claude:search" content="A look back at past fantasy football playoff rounds, re-scored under custom league rules. For each season it shows which four teams actually advanced from the eight-team, two-week round and which four would have advanced under a combined-points race or head-to-head with top-half bonus wins, including a bonus for the two-week total. White cards with team logos, side-by-side columns and highlighted changes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Condensed:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
@@ -46,7 +46,7 @@ summary{cursor:pointer;color:var(--blue);font-weight:500;min-height:32px}
   <div id="seasons"></div>
   <footer>
     <p>2022 to 2024 used an eight-team, two-week Round 1. From 2025 the same round is Round 2, after a one-week Round 1. Seasons before 2022 had single-week, five-team playoffs and are left out.</p>
-    <p>Points race: top four on combined points. H2H + bonus: the matchup winner plus a bonus win for each week's top four scorers of the eight; ties on record go to total points. "Each week" counts every week as its own head-to-head game; "both weeks" uses one game on the two-week total, like the actual matchup.</p>
+    <p>Points race: top four on combined points. Each week + total bonus: a head-to-head game each week plus bonus wins for the top four in each week and on the two-week total. H2H + bonus: the matchup winner plus a bonus win for each week's top four scorers of the eight; ties on record go to total points. "Each week" counts every week as its own head-to-head game; "both weeks" uses one game on the two-week total, like the actual matchup.</p>
   </footer>
 </main>
 
@@ -66,16 +66,18 @@ function score(s){
   const ts=Object.values(T);
   const top=k=>new Set([...ts].sort((a,b)=>b[k]-a[k]).slice(0,4).map(t=>t.id));
   const t1=top("w1"),t2=top("w2");
-  const bonus=each=>{
-    const W={};ts.forEach(t=>W[t.id]=(t1.has(t.id)?1:0)+(t2.has(t.id)?1:0));
+  const tT=top("tot");
+  const bonus=(each,agg)=>{
+    const W={};ts.forEach(t=>W[t.id]=(t1.has(t.id)?1:0)+(t2.has(t.id)?1:0)+(agg&&tT.has(t.id)?1:0));
     s.matchups.forEach(([h,a])=>(each?["w1","w2"]:["tot"]).forEach(k=>{const H=T[h[0]],A=T[a[0]];W[(H[k]>=A[k]?H:A).id]++}));
-    return [...ts].sort((a,b)=>W[b.id]-W[a.id]||b.tot-a.tot).slice(0,4).map(t=>({t,note:`${W[t.id]}-${(each?4:3)-W[t.id]}`}));
+    return [...ts].sort((a,b)=>W[b.id]-W[a.id]||b.tot-a.tot).slice(0,4).map(t=>({t,note:`${W[t.id]}-${(each?4:3)+(agg?1:0)-W[t.id]}`}));
   };
   const actual=ts.filter(t=>t.won).sort((a,b)=>b.tot-a.tot).map(t=>({t,note:f(t.tot)}));
   const pts=[...ts].sort((a,b)=>b.tot-a.tot).slice(0,4).map(t=>({t,note:f(t.tot)}));
   return {T,ts,actual,rules:[
     ["Points race","Top four on combined points",pts],
     ["H2H + bonus, each week","Four games per team",bonus(true)],
+    ["Each week + total bonus","Five games: three bonus chances",bonus(true,true)],
     ["H2H + bonus, both weeks","Three games per team",bonus(false)]
   ]};
 }
@@ -83,12 +85,14 @@ function score(s){
 function render(H){
   const seasons=H.map(s=>({s,r:score(s)}));
   const changed=i=>seasons.map(({r})=>{const a=new Set(r.actual.map(x=>x.t.id));return r.rules[i][2].some(x=>!a.has(x.t.id))});
-  const names=["Points race","H2H + bonus, each week","H2H + bonus, both weeks"];
+  const names=["Points race","H2H + bonus, each week","Each week + total bonus","H2H + bonus, both weeks"];
   const ch=names.map((_,i)=>changed(i));
   const n=seasons.length, pc=ch[0].filter(Boolean).length;
   $("title").textContent=`The points race would have changed the final four in ${pc} of ${n} seasons`;
   const champsSafe=seasons.every(({s,r})=>r.rules.every(([, ,list])=>list.some(x=>x.t.id===s.champ)));
-  $("sub").textContent=`Head-to-head plus bonus wins mostly keeps the same teams. ${champsSafe?"Every actual champion would still have advanced under all three rules.":""}`;
+  const ids=l=>l.map(x=>x.t.id).sort().join();
+  const plusMatchesPts=seasons.every(({r})=>ids(r.rules[0][2])===ids(r.rules[2][2]));
+  $("sub").textContent=`${plusMatchesPts?"Adding a bonus win for the two-week total makes head-to-head pick the same four as the points race every season. ":"Head-to-head plus bonus wins mostly keeps the same teams. "}${champsSafe?"Every actual champion would still have advanced under every rule.":""}`;
   $("sum").innerHTML=names.map((nm,i)=>`<div class="card"><b>${ch[i].filter(Boolean).length} of ${n}</b><span>seasons where ${esc(nm)} changes who advances</span><div class="pips">${ch[i].map((c,j)=>`<i class="${c?"on":""}" title="${seasons[j].s.season}"></i>`).join("")}</div></div>`).join("");
   $("seasons").innerHTML=[...seasons].reverse().map(({s,r})=>{
     const act=new Set(r.actual.map(x=>x.t.id)), champ=s.teams[s.champ];

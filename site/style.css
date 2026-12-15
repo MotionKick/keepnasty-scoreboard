@@ -75,3 +75,6 @@ footer p{margin:0 0 6px;max-width:80ch}
 .top .in a{color:#fff;text-decoration:none;font-weight:500;opacity:.75;padding:14px 4px;border-bottom:3px solid transparent;margin-bottom:-3px}
 .top .in a[aria-current]{opacity:1;border-color:#fff}
 .top nav{margin-left:auto;display:flex;gap:16px}
+.sel{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);max-width:100%}
+.sel select{font:500 16px Roboto,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:4px;min-height:40px;padding:0 10px;max-width:100%}
+.sel select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}

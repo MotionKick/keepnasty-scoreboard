@@ -23,7 +23,7 @@
 <main class="in">
   <div class="bar">
     <div class="tg" role="group" aria-label="Scores"><button id="s-live" aria-pressed="true">Live</button><button id="s-proj" aria-pressed="false">Projected final</button></div>
-    <div class="tg" role="group" aria-label="Head-to-head counted" id="hmode" hidden><button id="h-week" aria-pressed="true">H2H each week</button><button id="h-plus" aria-pressed="false">Each week + total bonus</button><button id="h-both" aria-pressed="false">H2H both weeks</button></div>
+    <label class="sel" id="hmode" hidden><span>Rule</span><select id="hsel"></select></label>
   </div>
 
   <section id="pts">
@@ -104,39 +104,44 @@ function renderPts(){
     :`Top four advance. ${ts[n-1].name} hold the last spot, ${f(gap)} points ahead of ${ts[n].name}.`;
 }
 
+// Each rule: which scores decide head-to-head games (h) and which earn a top-four bonus win (b)
+const RULES={
+  week:{h:["w13","w14"],b:["w13","w14"],label:"H2H each week + weekly bonus"},
+  plus:{h:["w13","w14"],b:["w13","w14","tot"],label:"H2H each week + weekly and total bonus"},
+  h3:{h:["w13","w14","tot"],b:["w13","w14"],label:"H2H each week and total + weekly bonus"},
+  h3b3:{h:["w13","w14","tot"],b:["w13","w14","tot"],label:"H2H each week and total + weekly and total bonus"},
+  both:{h:["tot"],b:["w13","w14"],label:"H2H on total only + weekly bonus"}
+};
 function renderH2H(){
-  const ts=teams(), T=byId(ts), n=DATA.advance, [wa,wb]=DATA.weeks;
+  const ts=teams(), T=byId(ts), n=DATA.advance, [wa,wb]=DATA.weeks, R=RULES[st.hm]||RULES.week;
   const top=k=>new Set([...ts].sort((x,y)=>y[k]-x[k]).slice(0,n).map(t=>t.id));
-  const t1=top("w13"), t2=top("w14");
-  const plus=st.hm==="plus", tT=plus?top("tot"):null, nb=plus?3:2;
-  ts.forEach(t=>{t.hw=0;t.hl=0;t.won={};t.bw=(t1.has(t.id)?1:0)+(t2.has(t.id)?1:0)+(plus&&tT.has(t.id)?1:0);t.bl=nb-t.bw});
-  const keys=st.hm==="both"?["tot"]:["w13","w14"];
+  const B={};R.b.forEach(k=>B[k]=top(k));
+  ts.forEach(t=>{t.hw=0;t.hl=0;t.won={};t.bw=R.b.filter(k=>B[k].has(t.id)).length;t.bl=R.b.length-t.bw});
   const games=DATA.matchups.map(m=>{
     const h=T[m[0][0]],a=T[m[1][0]];
-    keys.forEach(k=>{const w=h[k]>=a[k]?h:a,l=w===h?a:h;w.hw++;l.hl++;w.won[k]=1});
+    R.h.forEach(k=>{const w=h[k]>=a[k]?h:a,l=w===h?a:h;w.hw++;l.hl++;w.won[k]=1});
     return [h,a];
   });
   ts.forEach(t=>{t.W=t.hw+t.bw;t.L=t.hl+t.bl});
   const rk=[...ts].sort((x,y)=>y.W-x.W||y.tot-x.tot);
-  $("h2hnote").textContent={
-    week:"Each week is its own head-to-head game, like the regular season, plus a bonus win for the top four scorers of the eight. Four games per team.",
-    plus:"Each week is its own head-to-head game, plus up to three bonus wins: top four of the eight in week "+wa+", in week "+wb+", and on the two-week total. Five games per team.",
-    both:"One head-to-head game on the two-week total, plus a bonus win each week for the top four scorers of the eight. Three games per team."}[st.hm];
-  const sc=(t,k,set)=>{const scored=keys.includes(k);return `<div class="sc"><span class="num${scored&&!t.won[k]?" lose":""}">${f(t[k])}</span>${set?`<span class="bon${set.has(t.id)?"":" no"}">+1</span>`:""}</div>`};
+  const nm={w13:"week "+wa,w14:"week "+wb,tot:"the two-week total"}, list=a=>a.length>1?a.slice(0,-1).join(", ")+" and "+a[a.length-1]:a[0];
+  const g=R.h.length+R.b.length;
+  $("h2hnote").textContent=`Head-to-head games on ${list(R.h.map(k=>nm[k]))}, plus a bonus win for the top four of the eight on ${list(R.b.map(k=>nm[k]))}. ${g} games per team.`;
+  const sc=(t,k)=>`<div class="sc"><span class="num${R.h.includes(k)&&!t.won[k]?" lose":""}">${f(t[k])}</span>${R.b.includes(k)?`<span class="bon${B[k].has(t.id)?"":" no"}">+1</span>`:`<span class="bon no">+1</span>`}</div>`;
   $("mus").innerHTML=games.map(([h,a],i)=>`<div class="card">
-    <div class="ch">Matchup ${i+1}<span>${st.hm==="both"?"One game on the total":"Two games: one each week"}</span></div>
+    <div class="ch">Matchup ${i+1}<span>${R.h.length} head-to-head game${R.h.length>1?"s":""}</span></div>
     <div class="mh"><span style="text-align:left">Team</span><span>Wk ${wa}</span><span>Wk ${wb}</span><span>Total</span></div>
-    ${[h,a].map(t=>`<div class="mr">${team(t,`${esc(t.ab)} · Seed ${esc(t.seed)} · <b class="wk">${t.W}-${t.L}</b>${!st.proj&&t.pend?' · <span class="live">Playing</span>':""}`)}${sc(t,"w13",t1)}${sc(t,"w14",t2)}${sc(t,"tot",tT)}</div>`).join("")}
+    ${[h,a].map(t=>`<div class="mr">${team(t,`${esc(t.ab)} · Seed ${esc(t.seed)} · <b class="wk">${t.W}-${t.L}</b>${!st.proj&&t.pend?' · <span class="live">Playing</span>':""}`)}${sc(t,"w13")}${sc(t,"w14")}${sc(t,"tot")}</div>`).join("")}
   </div>`).join("");
   $("tb").innerHTML=rk.map((t,i)=>(i===n?`<tr class="cutrow"><td colspan="6"><div class="cut">Advance above · out below</div></td></tr>`:"")+
-    `<tr${i>=n?' class="out"':""}><td>${i+1}</td><td>${team(t,`${esc(t.ab)} · Seed ${esc(t.seed)}`)}</td><td class="hidem">${t.hw}-${t.hl}</td><td><span class="dots" title="Top half week ${wa}, week ${wb}${plus?", total":""}">${t1.has(t.id)?"●":"○"}${t2.has(t.id)?"●":"○"}${plus?(tT.has(t.id)?"●":"○"):""}</span> ${t.bw}-${t.bl}</td><td class="rec">${t.W}-${t.L}</td><td class="hidem">${f(t.tot)}</td></tr>`).join("");
+    `<tr${i>=n?' class="out"':""}><td>${i+1}</td><td>${team(t,`${esc(t.ab)} · Seed ${esc(t.seed)}`)}</td><td class="hidem">${t.hw}-${t.hl}</td><td><span class="dots" title="Top four: ${esc(R.b.map(k=>nm[k]).join(", "))}">${R.b.map(k=>B[k].has(t.id)?"●":"○").join("")}</span> ${t.bw}-${t.bl}</td><td class="rec">${t.W}-${t.L}</td><td class="hidem">${f(t.tot)}</td></tr>`).join("");
   $("title").textContent=`${rk[0].name} top the bonus-win standings at ${rk[0].W}-${rk[0].L}`;
-  $("sub").textContent=`With head-to-head plus a top-half bonus, ${rk.slice(0,n).map(t=>t.name).join(", ")} would advance.`;
+  $("sub").textContent=`Under ${R.label.replace("H2H","head-to-head")}, ${list(rk.slice(0,n).map(t=>t.name))} would advance.`;
 }
 
 function render(){
-  $("pts").hidden=st.view!=="pts";$("h2h").hidden=st.view!=="h2h";$("hmode").hidden=st.view!=="h2h";
-  [["v-pts",st.view==="pts"],["v-h2h",st.view==="h2h"],["s-live",!st.proj],["s-proj",st.proj],["h-week",st.hm==="week"],["h-plus",st.hm==="plus"],["h-both",st.hm==="both"]].forEach(([id,on])=>$(id).setAttribute("aria-pressed",on));
+  $("pts").hidden=st.view!=="pts";$("h2h").hidden=st.view!=="h2h";$("hmode").hidden=st.view!=="h2h";$("hsel").value=RULES[st.hm]?st.hm:"week";
+  [["v-pts",st.view==="pts"],["v-h2h",st.view==="h2h"],["s-live",!st.proj],["s-proj",st.proj]].forEach(([id,on])=>$(id).setAttribute("aria-pressed",on));
   const [a,b]=DATA.weeks;
   $("ptsh").textContent=`Combined points, weeks ${a} + ${b}`;
   $("k1").textContent=`Week ${a}`;$("k2").textContent=`Week ${b}`;
@@ -148,8 +153,10 @@ function render(){
 document.addEventListener("error",e=>{if(e.target.tagName==="IMG")e.target.remove()},true);
 try{const sv=JSON.parse(localStorage.getItem("kn-sb")||"{}");if(!sv.hm&&"hw" in sv)sv.hm=sv.hw?"week":"both";delete sv.hw;Object.assign(st,sv)}catch(e){}
 const hv=location.hash.slice(1);if(hv==="points")st.view="pts";if(hv==="bonus")st.view="h2h";
-const on={"v-pts":()=>st.view="pts","v-h2h":()=>st.view="h2h","s-live":()=>st.proj=false,"s-proj":()=>st.proj=true,"h-week":()=>st.hm="week","h-plus":()=>st.hm="plus","h-both":()=>st.hm="both"};
+const on={"v-pts":()=>st.view="pts","v-h2h":()=>st.view="h2h","s-live":()=>st.proj=false,"s-proj":()=>st.proj=true};
 Object.entries(on).forEach(([id,fn])=>$(id).addEventListener("click",()=>{fn();render()}));
+$("hsel").innerHTML=Object.entries(RULES).map(([k,r])=>`<option value="${k}">${esc(r.label)} (${r.h.length+r.b.length} games)</option>`).join("");
+$("hsel").addEventListener("change",e=>{st.hm=e.target.value;render()});
 render();
 // Live scores land on the repo's "data" branch every minute during games; the site copy updates less often.
 const SRC=[["https://api.github.com/repos/MotionKick/keepnasty-scoreboard/contents/data.json?ref=data",{cache:"no-cache",headers:{Accept:"application/vnd.github.raw+json"}}],["data.json",{cache:"no-cache"}]];

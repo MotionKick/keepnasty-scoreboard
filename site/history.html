@@ -9,25 +9,30 @@
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Condensed:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <style>
-.sum{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));margin:16px 0}
-.sum .card{margin:0;padding:14px}
-.sum b{display:block;font:700 34px/1 "Roboto Condensed",sans-serif}
-.sum span{color:var(--mute);font-size:14px}
+.sum{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));margin:16px 0}
+.sum .card{margin:0;padding:12px}
+.sum b{display:block;font:700 30px/1.1 "Roboto Condensed",sans-serif;margin-top:4px}
+.sum span{display:block;color:var(--mute);font-size:13px}
+.sum span:first-child{color:var(--ink);font-weight:700;min-height:2.9em}
 .sum .pips{display:flex;gap:4px;margin-top:10px}
 .sum .pips i{flex:1;height:8px;border-radius:2px;background:var(--line)}
 .sum .pips i.on{background:var(--red)}
-.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
-.col{padding:12px 14px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
-.col h3{font-size:13px;font-weight:700;margin:0 0 2px}
-.col p{margin:0 0 10px;font-size:12px;color:var(--mute)}
-.adv{display:flex;align-items:center;gap:8px;padding:5px 0}
-.adv .logo{width:28px;height:28px}
-.adv b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rr{display:grid;grid-template-columns:190px minmax(0,1fr) 180px;gap:8px 16px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
+.rr.act{background:var(--soft)}
+.rn h3{font-size:14px;font-weight:700;margin:0}
+.rn p{margin:0;font-size:12px;color:var(--mute)}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 12px}
+.adv{display:flex;align-items:center;gap:8px;min-width:0}
+.adv .logo{width:28px;height:28px;font-size:9px}
+.adv .nn{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.adv b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
 .adv.in b{font-weight:700;color:var(--green)}
-.adv em{margin-left:auto;font-style:normal;font-size:12px;color:var(--mute);white-space:nowrap}
-.chg{font-size:13px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.adv em{font-style:normal;font-size:12px;color:var(--mute);white-space:nowrap}
+.chg{font-size:13px}
 .chg .o{color:var(--red);font-weight:700}.chg .i{color:var(--green);font-weight:700}
-.same{color:var(--mute);font-size:13px;margin-top:8px}
+.same{color:var(--mute)}
+@media(max-width:600px){.sum{grid-template-columns:repeat(2,minmax(0,1fr))}.sum span:first-child{min-height:0}}
+@media(max-width:1000px){.rr{grid-template-columns:minmax(0,1fr)}.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .ch .ch-c{color:var(--ink);font-size:14px}
 details{padding:10px 14px}
 summary{cursor:pointer;color:var(--blue);font-weight:500;min-height:32px}
@@ -46,7 +51,7 @@ summary{cursor:pointer;color:var(--blue);font-weight:500;min-height:32px}
   <div id="seasons"></div>
   <footer>
     <p>2022 to 2024 used an eight-team, two-week Round 1. From 2025 the same round is Round 2, after a one-week Round 1. Seasons before 2022 had single-week, five-team playoffs and are left out.</p>
-    <p>Points race: top four on combined points. Each week + total bonus: a head-to-head game each week plus bonus wins for the top four in each week and on the two-week total. H2H + bonus: the matchup winner plus a bonus win for each week's top four scorers of the eight; ties on record go to total points. "Each week" counts every week as its own head-to-head game; "both weeks" uses one game on the two-week total, like the actual matchup.</p>
+    <p>Points race: top four on combined points. The H2H rules count a head-to-head game against the actual opponent for each score named (each week, and the two-week total where listed), plus a bonus win for finishing in the top four of the eight on each score named. Ties on record go to total points.</p>
   </footer>
 </main>
 
@@ -58,6 +63,14 @@ const f=n=>n.toFixed(2).replace(/\.?0+$/,"");
 const logo=t=>`<span class="logo">${esc((t.ab||t.name).slice(0,4))}${/^https:\/\//.test(t.logo)?`<img src="${esc(t.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:""}</span>`;
 document.addEventListener("error",e=>{if(e.target.tagName==="IMG")e.target.remove()},true);
 
+// Head-to-head games (h) and top-four bonus wins (b) for each rule
+const RULES=[
+  ["H2H each week + weekly bonus",["w1","w2"],["w1","w2"]],
+  ["H2H each week + weekly and total bonus",["w1","w2"],["w1","w2","tot"]],
+  ["H2H each week and total + weekly bonus",["w1","w2","tot"],["w1","w2"]],
+  ["H2H each week and total + weekly and total bonus",["w1","w2","tot"],["w1","w2","tot"]],
+  ["H2H on total only + weekly bonus",["tot"],["w1","w2"]]
+];
 function score(s){
   const T={};
   s.matchups.forEach(([h,a,w])=>[[h,w==="HOME"],[a,w==="AWAY"]].forEach(([[id,x,y],won])=>{
@@ -65,47 +78,39 @@ function score(s){
   }));
   const ts=Object.values(T);
   const top=k=>new Set([...ts].sort((a,b)=>b[k]-a[k]).slice(0,4).map(t=>t.id));
-  const t1=top("w1"),t2=top("w2");
-  const tT=top("tot");
-  const bonus=(each,agg)=>{
-    const W={};ts.forEach(t=>W[t.id]=(t1.has(t.id)?1:0)+(t2.has(t.id)?1:0)+(agg&&tT.has(t.id)?1:0));
-    s.matchups.forEach(([h,a])=>(each?["w1","w2"]:["tot"]).forEach(k=>{const H=T[h[0]],A=T[a[0]];W[(H[k]>=A[k]?H:A).id]++}));
-    return [...ts].sort((a,b)=>W[b.id]-W[a.id]||b.tot-a.tot).slice(0,4).map(t=>({t,note:`${W[t.id]}-${(each?4:3)+(agg?1:0)-W[t.id]}`}));
+  const tops={w1:top("w1"),w2:top("w2"),tot:top("tot")};
+  const rule=(hk,bk)=>{
+    const W={};ts.forEach(t=>W[t.id]=bk.filter(k=>tops[k].has(t.id)).length);
+    s.matchups.forEach(([h,a])=>hk.forEach(k=>{const H=T[h[0]],A=T[a[0]];W[(H[k]>=A[k]?H:A).id]++}));
+    const g=hk.length+bk.length;
+    return [...ts].sort((a,b)=>W[b.id]-W[a.id]||b.tot-a.tot).slice(0,4).map(t=>({t,note:`${W[t.id]}-${g-W[t.id]}`}));
   };
   const actual=ts.filter(t=>t.won).sort((a,b)=>b.tot-a.tot).map(t=>({t,note:f(t.tot)}));
   const pts=[...ts].sort((a,b)=>b.tot-a.tot).slice(0,4).map(t=>({t,note:f(t.tot)}));
-  return {T,ts,actual,rules:[
-    ["Points race","Top four on combined points",pts],
-    ["H2H + bonus, each week","Four games per team",bonus(true)],
-    ["Each week + total bonus","Five games: three bonus chances",bonus(true,true)],
-    ["H2H + bonus, both weeks","Three games per team",bonus(false)]
-  ]};
+  return {ts,actual,rules:[["Points race","Top four on combined points",pts],...RULES.map(([nm,hk,bk])=>[nm,`${hk.length+bk.length} games per team`,rule(hk,bk)])]};
 }
 
 function render(H){
   const seasons=H.map(s=>({s,r:score(s)}));
-  const changed=i=>seasons.map(({r})=>{const a=new Set(r.actual.map(x=>x.t.id));return r.rules[i][2].some(x=>!a.has(x.t.id))});
-  const names=["Points race","H2H + bonus, each week","Each week + total bonus","H2H + bonus, both weeks"];
-  const ch=names.map((_,i)=>changed(i));
+  const names=seasons[0].r.rules.map(x=>x[0]);
+  const ids=l=>l.map(x=>x.t.id).sort().join();
+  const ch=names.map((_,i)=>seasons.map(({r})=>ids(r.rules[i][2])!==ids(r.actual)));
   const n=seasons.length, pc=ch[0].filter(Boolean).length;
   $("title").textContent=`The points race would have changed the final four in ${pc} of ${n} seasons`;
-  const champsSafe=seasons.every(({s,r})=>r.rules.every(([, ,list])=>list.some(x=>x.t.id===s.champ)));
-  const ids=l=>l.map(x=>x.t.id).sort().join();
-  const plusMatchesPts=seasons.every(({r})=>ids(r.rules[0][2])===ids(r.rules[2][2]));
-  $("sub").textContent=`${plusMatchesPts?"Adding a bonus win for the two-week total makes head-to-head pick the same four as the points race every season. ":"Head-to-head plus bonus wins mostly keeps the same teams. "}${champsSafe?"Every actual champion would still have advanced under every rule.":""}`;
-  $("sum").innerHTML=names.map((nm,i)=>`<div class="card"><b>${ch[i].filter(Boolean).length} of ${n}</b><span>seasons where ${esc(nm)} changes who advances</span><div class="pips">${ch[i].map((c,j)=>`<i class="${c?"on":""}" title="${seasons[j].s.season}"></i>`).join("")}</div></div>`).join("");
+  const champsSafe=seasons.every(({s,r})=>r.rules.every(([, ,l])=>l.some(x=>x.t.id===s.champ)));
+  const asPts=names.slice(1).filter((_,i)=>seasons.every(({r})=>ids(r.rules[i+1][2])===ids(r.rules[0][2])));
+  $("sub").textContent=`${asPts.length?`${asPts.length===1?"One rule lands":asPts.length+" rules land"} on the same four as the points race every season: ${asPts.join("; ")}. `:""}${champsSafe?"Every actual champion would still have advanced under every rule.":""}`;
+  $("sum").innerHTML=names.map((nm,i)=>`<div class="card"><span>${esc(nm)}</span><b>${ch[i].filter(Boolean).length} of ${n}</b><span>seasons change who advances</span><div class="pips">${ch[i].map((c,j)=>`<i class="${c?"on":""}" title="${seasons[j].s.season}"></i>`).join("")}</div></div>`).join("");
   $("seasons").innerHTML=[...seasons].reverse().map(({s,r})=>{
     const act=new Set(r.actual.map(x=>x.t.id)), champ=s.teams[s.champ];
-    const list=(items,mark)=>items.map(({t,note})=>`<div class="adv${mark&&!act.has(t.id)?" in":""}">${logo(t)}<b title="${esc(t.name)}">${esc(t.name)}</b><em>${esc(note)}</em></div>`).join("");
+    const chips=(items,mark)=>items.map(({t,note})=>`<div class="adv${mark&&!act.has(t.id)?" in":""}">${logo(t)}<span class="nn"><b title="${esc(t.name)}">${esc(t.name)}</b><em>${esc(note)}</em></span></div>`).join("");
     const diff=items=>{const ids=new Set(items.map(x=>x.t.id));const ins=items.filter(x=>!act.has(x.t.id)).map(x=>x.t.name),outs=r.actual.filter(x=>!ids.has(x.t.id)).map(x=>x.t.name);
-      return ins.length?`<div class="chg"><span class="i">In:</span> ${esc(ins.join(", "))}<br><span class="o">Out:</span> ${esc(outs.join(", "))}</div>`:`<div class="same">Same four as actual</div>`};
+      return ins.length?`<span class="i">In:</span> ${esc(ins.join(", "))}<br><span class="o">Out:</span> ${esc(outs.join(", "))}`:`<span class="same">Same four</span>`};
     const rows=[...r.ts].sort((a,b)=>b.tot-a.tot).map((t,i)=>`<tr><td>${i+1}</td><td><div class="tm">${logo(t)}<div class="tn"><b>${esc(t.name)}</b><small>${esc(t.ab)} · Seed ${esc(t.seed)}</small></div></div></td><td>${f(t.w1)}</td><td>${f(t.w2)}</td><td><b>${f(t.tot)}</b></td><td>${t.won?"Won":"Lost"}</td></tr>`).join("");
     return `<div class="card">
       <div class="ch">${s.season} · Round ${s.round}, weeks ${s.weeks[0]} and ${s.weeks[1]}<span class="ch-c">Champion: <span class="champ">${esc(champ?champ[0]:"Unknown")}</span></span></div>
-      <div class="cmp">
-        <div class="col"><h3>Actually advanced</h3><p>ESPN head-to-head</p>${list(r.actual,false)}</div>
-        ${r.rules.map(([nm,sub,items])=>`<div class="col"><h3>${esc(nm)}</h3><p>${esc(sub)}</p>${list(items,true)}${diff(items)}</div>`).join("")}
-      </div>
+      <div class="rr act"><div class="rn"><h3>Actually advanced</h3><p>ESPN head-to-head</p></div><div class="four">${chips(r.actual,false)}</div><div class="chg"></div></div>
+      ${r.rules.map(([nm,sub,items])=>`<div class="rr"><div class="rn"><h3>${esc(nm)}</h3><p>${esc(sub)}</p></div><div class="four">${chips(items,true)}</div><div class="chg">${diff(items)}</div></div>`).join("")}
       <details><summary>All eight teams' scores</summary><div class="scroll"><table>
         <thead><tr><th></th><th>Team</th><th>Wk ${s.weeks[0]}</th><th>Wk ${s.weeks[1]}</th><th>Total</th><th>Actual</th></tr></thead><tbody>${rows}</tbody></table></div></details>
     </div>`;

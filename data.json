@@ -1,0 +1,116 @@
+{
+ "asOf": "2026-12-26T14:40:45.045Z",
+ "advance": 4,
+ "weeks": [
+  13,
+  14
+ ],
+ "teams": {
+  "1": [
+   "Choosing Beggars",
+   "PLZ",
+   2,
+   "https://i.pinimg.com/originals/db/be/ea/dbbeea968bce59667168d79c58eb8c6b.gif"
+  ],
+  "2": [
+   "Riley Reid Option",
+   "KOBY",
+   4,
+   "https://mystique-api.fantasy.espn.com/apis/v1/domains/lm/images/7ef3b640-7e2b-11f0-89de-d1ac062a5dc6"
+  ],
+  "3": [
+   "Hollywood Premieres",
+   "PRE",
+   3,
+   "https://mystique-api.fantasy.espn.com/apis/v1/domains/lm/images/63cc28f0-2ec3-11f0-a962-933afb795037"
+  ],
+  "6": [
+   "Maloney Football Team",
+   "TMAL",
+   5,
+   "https://png.pngtree.com/template/20191218/ourlarge/pngtree-video-football-logo-template-image_340814.jpg"
+  ],
+  "7": [
+   "Skokie Shakes",
+   "SHAY",
+   7,
+   "https://coldfeet-space.nyc3.cdn.digitaloceanspaces.com/wsb/2017/08/shakes-blu.jpg"
+  ],
+  "8": [
+   "The MoistureMakers",
+   "SWET",
+   1,
+   "https://g.espncdn.com/lm-static/ffl/images/default_logos/16.svg"
+  ],
+  "9": [
+   "Son of Thor",
+   "FU",
+   6,
+   "https://www.adorabletab.com/gallery/facebook-timeline-cover/thor-hammer-power-adorabletab-fb-timeline-cover.jpg"
+  ],
+  "12": [
+   "Zal Werken Voor Vissen",
+   "AMS",
+   9,
+   "https://g.espncdn.com/lm-static/logo-packs/ffl/FrozenTundra-ToddDetwiler/TundraPack_04_01.svg"
+  ]
+ },
+ "matchups": [
+  [
+   [
+    8,
+    164.75,
+    154.55,
+    319.3
+   ],
+   [
+    12,
+    175.55,
+    150.3,
+    325.85
+   ]
+  ],
+  [
+   [
+    1,
+    178.95,
+    159.65,
+    338.6
+   ],
+   [
+    7,
+    148.45,
+    165.6,
+    314.05
+   ]
+  ],
+  [
+   [
+    3,
+    136.5,
+    213.1,
+    349.6
+   ],
+   [
+    9,
+    139.7,
+    170.6,
+    310.3
+   ]
+  ],
+  [
+   [
+    2,
+    125,
+    191.95,
+    316.95
+   ],
+   [
+    6,
+    102.7,
+    174.3,
+    277
+   ]
+  ]
+ ]
+}
